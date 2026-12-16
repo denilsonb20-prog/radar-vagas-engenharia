@@ -56,7 +56,11 @@
 
         <!-- Botões de Ação -->
         <div class="flex flex-col items-stretch md:items-end gap-2">
-          <div class="flex flex-col sm:flex-row gap-2">
+          <div class="flex flex-col sm:flex-row flex-wrap gap-2">
+            <button id="btn-analisador" onclick="toggleAnalisadorBox()" class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <span>🎯</span>
+              <span>Analisar Vaga + Gerar PDF</span>
+            </button>
             <button id="btn-bookmarklet" onclick="toggleBookmarkletBox()" class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
               <span>⚡</span>
               <span>Preencher Vagas (1 Toque)</span>
@@ -141,6 +145,78 @@
             <p class="text-slate-300 mt-1">3. Abra o painel de <strong>Favoritos</strong>, toque em <strong>Editar</strong> e selecione o favorito salvo.</p>
             <p class="text-slate-300 mt-1">4. Altere o nome para <strong>⚡ Preencher Vaga</strong> e no campo de endereço cole o código copiado.</p>
             <p class="text-sky-300 font-semibold mt-2 pt-1 border-t border-slate-700">👉 Como usar: No site da construtora, abra seus favoritos e toque em <em>⚡ Preencher Vaga</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caixa Analisador de Vaga por Link + Gerador de Currículo PDF + Guia Gupy/ATS -->
+      <div id="analisador-box" class="hidden mt-4 pt-3 border-t border-violet-500/40 bg-violet-950/30 rounded-xl p-4 text-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <strong class="text-violet-300 text-sm">🎯 Analisador de Vaga por Link + Currículo PDF Sob Medida & Otimizador Gupy</strong>
+          <button onclick="document.getElementById('analisador-box').classList.add('hidden')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 cursor-pointer">Fechar ✕</button>
+        </div>
+        <p class="text-slate-300">
+          Cole o link de qualquer vaga (Gupy, LinkedIn, Indeed ou portal de construtora). O sistema lê os requisitos, calcula sua compatibilidade, gera um <strong>currículo PDF exclusivo</strong> para essa vaga e entrega os textos prontos para melhorar seu ranqueamento na Gupy e no LinkedIn.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="inp-vaga-url" type="url" placeholder="Cole aqui o link da vaga (ex: https://empresa.gupy.io/job/...)" class="flex-1 bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-xs text-white" />
+          <button id="btn-rodar-analise" onclick="analisarLinkVaga()" class="px-4 py-2.5 rounded-lg font-bold text-xs bg-violet-600 hover:bg-violet-500 text-white shadow cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🔍</span> Analisar e Gerar PDF
+          </button>
+        </div>
+        <div>
+          <button type="button" onclick="document.getElementById('analisador-manual-wrap').classList.toggle('hidden')" class="text-[11px] text-violet-300 underline cursor-pointer">
+            + O site exige login? Clique para colar a descrição da vaga manualmente
+          </button>
+          <div id="analisador-manual-wrap" class="hidden mt-2 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="inp-vaga-titulo-manual" type="text" placeholder="Cargo da vaga (opcional)" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs text-white" />
+              <input id="inp-vaga-empresa-manual" type="text" placeholder="Nome da empresa (opcional)" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs text-white" />
+            </div>
+            <textarea id="inp-vaga-texto-manual" rows="4" placeholder="Cole aqui a descrição e os requisitos da vaga..." class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 text-xs text-white"></textarea>
+          </div>
+        </div>
+        <div id="analisador-erro" class="hidden rounded-lg p-2.5 bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold"></div>
+        <div id="analisador-resultado" class="hidden space-y-3 pt-2 border-t border-violet-500/30">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/90 border border-slate-700 rounded-xl p-3.5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="res-vaga-score" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">95% Compatível</span>
+                <span id="res-vaga-local" class="text-[11px] text-slate-400"></span>
+              </div>
+              <h4 id="res-vaga-titulo" class="font-bold text-sm text-white mt-1"></h4>
+              <p id="res-vaga-empresa" class="text-xs text-violet-300 font-semibold"></p>
+            </div>
+            <a id="btn-baixar-pdf-vaga" href="#" target="_blank" download class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg flex items-center justify-center gap-2 whitespace-nowrap">
+              <span>📄</span> Baixar Currículo PDF Otimizado
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 space-y-1.5">
+              <div class="font-bold text-emerald-400">✅ Pontos Fortes do seu Perfil para esta Vaga</div>
+              <ul id="res-pontos-fortes" class="list-disc pl-4 space-y-1 text-slate-200"></ul>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-cyan-300">🏷️ Palavras-chave para Habilidades (Gupy / LinkedIn)</span>
+                <button type="button" onclick="copiarTextoDireto('tags')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-white border border-slate-600 cursor-pointer">📋 Copiar Tags</button>
+              </div>
+              <div id="res-tags-ats" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-amber-300">📝 Resumo Profissional Pronto para Colar na Gupy / LinkedIn</span>
+              <button type="button" onclick="copiarTextoDireto('resumo')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white cursor-pointer">📋 Copiar Resumo</button>
+            </div>
+            <textarea id="res-resumo-gupy" rows="4" readonly class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 text-xs text-slate-200"></textarea>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-violet-300">🚀 Como Subir no Ranking dos Recrutadores (Gupy / Plataformas)</div>
+            <ul id="res-dicas-plataforma" class="list-disc pl-4 space-y-1 text-slate-300"></ul>
           </div>
         </div>
       </div>
@@ -1586,6 +1662,114 @@
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    let ultimasTagsAts = [];
+
+    function toggleAnalisadorBox() {
+      const box = document.getElementById("analisador-box");
+      if (box) {
+        box.classList.toggle("hidden");
+        if (!box.classList.contains("hidden")) {
+          box.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    }
+
+    function copiarTextoDireto(tipo) {
+      let texto = "";
+      if (tipo === "resumo") {
+        texto = document.getElementById("res-resumo-gupy").value || "";
+      } else if (tipo === "tags") {
+        texto = ultimasTagsAts.join(", ");
+      }
+      if (!texto) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      alert(tipo === "resumo" ? "Resumo copiado! Cole no seu perfil da Gupy ou LinkedIn." : "Palavras-chave copiadas!");
+    }
+
+    async function analisarLinkVaga() {
+      const url = (document.getElementById("inp-vaga-url").value || "").trim();
+      const textoManual = (document.getElementById("inp-vaga-texto-manual").value || "").trim();
+      const tituloManual = (document.getElementById("inp-vaga-titulo-manual").value || "").trim();
+      const empresaManual = (document.getElementById("inp-vaga-empresa-manual").value || "").trim();
+      const btn = document.getElementById("btn-rodar-analise");
+      const errBox = document.getElementById("analisador-erro");
+      const resBox = document.getElementById("analisador-resultado");
+
+      errBox.classList.add("hidden");
+      resBox.classList.add("hidden");
+
+      if (!url && textoManual.length < 50) {
+        errBox.textContent = "Cole o link da vaga ou a descrição completa para analisar.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳</span> Analisando vaga e gerando PDF...";
+
+      try {
+        const apiBase = obterApiEmailBase();
+        const r = await fetch(`${apiBase}/api/analisar_vaga`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            texto_manual: textoManual,
+            titulo_manual: tituloManual,
+            empresa_manual: empresaManual
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          errBox.textContent = d.error || "Não foi possível ler a vaga automaticamente.";
+          errBox.classList.remove("hidden");
+          if (d.needs_text) {
+            document.getElementById("analisador-manual-wrap").classList.remove("hidden");
+          }
+          return;
+        }
+
+        document.getElementById("res-vaga-score").textContent = `${d.score}% Compatível`;
+        document.getElementById("res-vaga-local").textContent = `${d.local || ""}${d.modalidade ? " • " + d.modalidade : ""}`;
+        document.getElementById("res-vaga-titulo").textContent = d.titulo || "Vaga";
+        document.getElementById("res-vaga-empresa").textContent = d.empresa || "";
+
+        const pdfHref = `${apiBase}/pdf/${encodeURIComponent(d.pdf_name)}`;
+        const btnPdf = document.getElementById("btn-baixar-pdf-vaga");
+        btnPdf.href = pdfHref;
+        btnPdf.setAttribute("download", d.pdf_name);
+
+        const ulPontos = document.getElementById("res-pontos-fortes");
+        ulPontos.innerHTML = (d.pontos_fortes || []).map(p => `<li>${p}</li>`).join("");
+
+        ultimasTagsAts = d.tags_ats || [];
+        const divTags = document.getElementById("res-tags-ats");
+        divTags.innerHTML = ultimasTagsAts.map(t => `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 text-[11px] font-semibold">${t}</span>`).join("");
+
+        document.getElementById("res-resumo-gupy").value = d.resumo_gupy || "";
+
+        const ulDicas = document.getElementById("res-dicas-plataforma");
+        ulDicas.innerHTML = (d.dicas_plataforma || []).map(x => `<li>${x}</li>`).join("");
+
+        resBox.classList.remove("hidden");
+      } catch (e) {
+        errBox.textContent = "Servidor local offline ou inacessível nesta rede. Abra pelo endereço local do PC (http://127.0.0.1:3456) para gerar o PDF.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "<span>🔍</span> Analisar e Gerar PDF";
+      }
     }
 
     sincronizarLinksPdf();
