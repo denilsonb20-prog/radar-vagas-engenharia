@@ -11,14 +11,10 @@ Gera o painel_vagas_caruaru.html (e index.html para o GitHub Pages) com:
 import json
 import os
 import shutil
-from gerador_bookmarklet import gerar_bookmarklet_codigo
 
 BASE_DIR = r"c:\Users\Denil\Desktop\projeto\radar_vagas_caruaru"
 ARTIFACT_DIR = r"C:\Users\Denil\.gemini\antigravity\brain\3e1c3540-4602-4d7d-b522-77c8dae96475"
 VAGAS_JSON = os.path.join(BASE_DIR, "vagas_mapeadas.json")
-
-bookmarklet_js_code = gerar_bookmarklet_codigo()
-bookmarklet_json_inline = json.dumps(bookmarklet_js_code)
 
 if not os.path.exists(VAGAS_JSON):
     dados = {"vagas": []}
@@ -145,10 +141,6 @@ HTML_CONTENT = f"""<!DOCTYPE html>
               <span>🎯</span>
               <span>Analisar Vaga + Gerar PDF</span>
             </button>
-            <button id="btn-bookmarklet" onclick="toggleBookmarkletBox()" class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
-              <span>⚡</span>
-              <span>Preencher Vagas (1 Toque)</span>
-            </button>
             <button id="btn-install-pwa" onclick="instalarAppCelular()" class="px-4 py-3 rounded-xl font-bold text-xs md:text-sm bg-sky-600 hover:bg-sky-500 text-white shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
               <span>📲</span>
               <span id="txt-install-pwa">Adicionar à Tela Inicial</span>
@@ -180,55 +172,6 @@ HTML_CONTENT = f"""<!DOCTYPE html>
             <div class="font-bold text-sky-400 mb-1">🍎 No iPhone / iOS (Safari):</div>
             <p class="text-slate-200">1. Toque no ícone de <strong>Compartilhar (quadrado com seta ⬆️)</strong>.</p>
             <p class="text-slate-200 mt-1">2. Role para baixo e selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Caixa Guia Visual do Bookmarklet (Preenchimento 1-Toque) -->
-      <div id="bookmarklet-box" class="hidden mt-4 pt-3 border-t border-amber-500/40 bg-amber-950/40 rounded-xl p-4 text-xs space-y-3">
-        <div class="flex items-center justify-between">
-          <strong class="text-amber-300 text-sm">⚡ Preenchimento Automático em Formulários de Construtoras:</strong>
-          <button onclick="document.getElementById('bookmarklet-box').classList.add('hidden')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 cursor-pointer">Fechar ✕</button>
-        </div>
-        <p class="text-slate-200">
-          O <strong>Bookmarklet</strong> é um favorito inteligente que você salva no navegador. Ao abrir a página de <strong>"Trabalhe Conosco"</strong> de qualquer construtora (BSPAR, Colmeia, C. Rolim, Moura Dubeux, etc.), basta tocar nesse favorito: ele preenche Nome, E-mail, Telefone/WhatsApp, LinkedIn, Cargo e Mensagem de Apresentação sozinho, destacando os campos preenchidos em verde!
-        </p>
-
-        <div class="bg-slate-900/90 border border-amber-500/30 rounded-lg p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div>
-            <div class="text-slate-300 font-semibold mb-1">🖥️ No Computador (Chrome / Edge):</div>
-            <p class="text-[11px] text-slate-400">Arraste o botão amarelo abaixo direto para a sua barra de favoritos do navegador:</p>
-            <div class="mt-2">
-              <a id="bookmarklet-link" href="#" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-md cursor-grab active:cursor-grabbing">
-                <span>⚡ Preencher Vaga (Denilson)</span>
-              </a>
-            </div>
-          </div>
-          <div class="border-t sm:border-t-0 sm:border-l border-slate-700 pt-2 sm:pt-0 sm:pl-4 w-full sm:w-auto text-center sm:text-left">
-            <div class="text-slate-300 font-semibold mb-1">📱 No Celular (Android / iPhone):</div>
-            <button onclick="copiarCodigoBookmarklet()" id="btn-copiar-bm" class="w-full px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-2">
-              <span>📋</span> Copiar Código do Favorito
-            </button>
-            <span id="bm-copy-status" class="block text-[11px] text-emerald-400 font-semibold mt-1 hidden text-center">Código copiado! Cole no URL do favorito.</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-          <div class="bg-slate-900/90 border border-slate-700 rounded-lg p-3">
-            <div class="font-bold text-emerald-400 mb-1">🤖 Como instalar no Chrome do Celular (Android):</div>
-            <p class="text-slate-300">1. Toque no botão verde acima <strong>"Copiar Código do Favorito"</strong>.</p>
-            <p class="text-slate-300 mt-1">2. Salve esta página nos favoritos tocando nos <strong>3 pontinhos (⋮) ➔ Estrela (⭐)</strong>.</p>
-            <p class="text-slate-300 mt-1">3. Toque em <strong>Editar</strong> (na barra inferior que aparece) ou vá em <strong>Favoritos</strong>.</p>
-            <p class="text-slate-300 mt-1">4. Troque o nome para <strong>⚡ Preencher Vaga</strong> e no campo <strong>URL</strong> apague tudo e cole o código copiado.</p>
-            <p class="text-emerald-300 font-semibold mt-2 pt-1 border-t border-slate-700">👉 Como usar: Ao abrir qualquer construtora, toque na barra de endereços, digite <em>Preencher</em> e selecione o favorito que aparecer!</p>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-700 rounded-lg p-3">
-            <div class="font-bold text-sky-400 mb-1">🍎 Como instalar no iPhone (Safari / Chrome):</div>
-            <p class="text-slate-300">1. Toque no botão verde acima <strong>"Copiar Código do Favorito"</strong>.</p>
-            <p class="text-slate-300 mt-1">2. Favorite esta página tocando no botão <strong>Compartilhar (quadrado com seta) ➔ Adicionar aos Favoritos</strong>.</p>
-            <p class="text-slate-300 mt-1">3. Abra o painel de <strong>Favoritos</strong>, toque em <strong>Editar</strong> e selecione o favorito salvo.</p>
-            <p class="text-slate-300 mt-1">4. Altere o nome para <strong>⚡ Preencher Vaga</strong> e no campo de endereço cole o código copiado.</p>
-            <p class="text-sky-300 font-semibold mt-2 pt-1 border-t border-slate-700">👉 Como usar: No site da construtora, abra seus favoritos e toque em <em>⚡ Preencher Vaga</em>.</p>
           </div>
         </div>
       </div>
@@ -460,7 +403,6 @@ HTML_CONTENT = f"""<!DOCTYPE html>
     const IS_GITHUB_PAGES = window.location.hostname.includes("github.io");
     const API_BASE = window.location.origin.includes("3456") ? window.location.origin : "http://" + window.location.hostname + ":3456";
     const GITHUB_PAGES_BASE = "https://denilsonb20-prog.github.io/radar-vagas-engenharia";
-    const BOOKMARKLET_CODE = {bookmarklet_json_inline};
 
     let ultimoPdfUrl = "";
     const DADOS_CANDIDATO = {{
@@ -471,34 +413,6 @@ HTML_CONTENT = f"""<!DOCTYPE html>
       linkedin: "https://linkedin.com/in/denilsonbarbosasantos",
       pdfUrl: "https://denilsonb20-prog.github.io/radar-vagas-engenharia/pdf/Curriculo_Denilson_Barbosa_Orcamentos_Planejamento_Fortaleza_CE.pdf"
     }};
-
-    function toggleBookmarkletBox() {{
-      const box = document.getElementById("bookmarklet-box");
-      if (box) {{
-        box.classList.toggle("hidden");
-        if (!box.classList.contains("hidden")) {{
-          box.scrollIntoView({{ behavior: "smooth" }});
-        }}
-      }}
-    }}
-
-    function copiarCodigoBookmarklet() {{
-      if (navigator.clipboard && navigator.clipboard.writeText) {{
-        navigator.clipboard.writeText(BOOKMARKLET_CODE);
-      }} else {{
-        const ta = document.createElement("textarea");
-        ta.value = BOOKMARKLET_CODE;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }}
-      const st = document.getElementById("bm-copy-status");
-      if (st) {{
-        st.classList.remove("hidden");
-        setTimeout(() => st.classList.add("hidden"), 3500);
-      }}
-    }}
 
     function copiarDadoIndividual(tipo) {{
       let val = "";
@@ -884,11 +798,6 @@ HTML_CONTENT = f"""<!DOCTYPE html>
     }}
 
     function sincronizarLinksPdf() {{
-      const bLink = document.getElementById("bookmarklet-link");
-      if (bLink) {{
-        bLink.href = BOOKMARKLET_CODE;
-      }}
-
       const mapIds = {{
         "dl-for-orc": "Curriculo_Denilson_Barbosa_Orcamentos_Planejamento_Fortaleza_CE.pdf",
         "dl-for-obr": "Curriculo_Denilson_Barbosa_Gestao_Obras_Projetos_Fortaleza_CE.pdf",
